@@ -1,0 +1,7 @@
+Enter the following commands
+
+studyenv\Scripts\activate
+cd studyplanner
+python manage.py runserver
+
+# Make sure that in settings.py file you add your email and the newly generated app password for the forgot password functionality to be implemnted 

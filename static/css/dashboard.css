@@ -1,0 +1,18 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-image: url("C:/Users/hrugv/OneDrive/Desktop/studyapp/studyplanner/static/images/study-background.jpg");
+    background-size: cover;
+    color: #333;
+}
+
+/* Apply blur effect */
+.main-content {
+    background: rgba(255, 255, 255, 0.8); /* Light blur effect */
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    padding: 40px;
+    width: 80%;
+    margin: auto;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}

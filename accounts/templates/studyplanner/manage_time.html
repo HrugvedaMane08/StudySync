@@ -1,0 +1,383 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h2 class="main-title">🌟 Pomodoro Timer 🌟</h2>
+    <p class="intro-text">Boost your productivity with focused work sessions!</p>
+    
+    <div class="choice-buttons">
+        <button id="yes-btn" class="btn choice-btn pulse">Yes, Let's Focus!</button>
+        <button id="no-btn" class="btn btn-secondary choice-btn">Not Now</button>
+    </div>
+
+    <div id="pomodoro-section" class="pomodoro-section">
+        <div class="timer-container">
+            <h3 id="session-type">Focus Session</h3>
+            <div id="timer" class="timer">25:00</div>
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div class="cycles-display">Cycles: <span id="cycles-count">0</span></div>
+        </div>
+        
+        <div class="button-group">
+            <button id="start-btn" class="btn action-btn">
+                <i class="fas fa-play"></i> Start
+            </button>
+            <button id="stop-btn" class="btn btn-secondary action-btn">
+                <i class="fas fa-pause"></i> Pause
+            </button>
+        </div>
+        
+        <div class="motivational-quote">
+            <p id="quote-text">"Productivity is never an accident."</p>
+            <p id="quote-author">- Paul J. Meyer</p>
+        </div>
+    </div>
+
+    <p id="message" class="status-message"></p>
+</div>
+
+<!-- Custom CSS -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+    @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css');
+    
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        text-align: center;
+        margin: 0;
+        padding: 20px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .container {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 450px;
+        transition: all 0.3s ease;
+    }
+
+    .main-title {
+        color: #3a4a6d;
+        margin-bottom: 10px;
+        font-size: 28px;
+    }
+
+    .intro-text {
+        color: #5a6a8a;
+        font-size: 16px;
+        margin-bottom: 25px;
+    }
+
+    .choice-buttons {
+        margin: 20px 0;
+    }
+
+    .choice-btn {
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 50px;
+        margin: 0 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .pomodoro-section {
+        display: none;
+        margin-top: 20px;
+        padding: 25px;
+        background: linear-gradient(to bottom right, #ffffff, #f8f9fa);
+        border-radius: 15px;
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .timer-container {
+        margin-bottom: 20px;
+    }
+
+    #session-type {
+        color: #3a4a6d;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .timer {
+        font-size: 72px;
+        font-weight: bold;
+        margin: 15px 0;
+        color: #3a4a6d;
+        font-family: 'Poppins', sans-serif;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .progress-container {
+        height: 10px;
+        background: #e9ecef;
+        border-radius: 5px;
+        margin: 20px 0;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+        width: 0%;
+        transition: width 1s linear;
+    }
+
+    .cycles-display {
+        color: #6c757d;
+        font-size: 14px;
+        margin-top: 15px;
+    }
+
+    .action-btn {
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 50px;
+        margin: 0 10px;
+        font-weight: 600;
+        min-width: 120px;
+    }
+
+    .motivational-quote {
+        margin-top: 25px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 10px;
+        font-style: italic;
+    }
+
+    #quote-text {
+        color: #495057;
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
+
+    #quote-author {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .status-message {
+        font-size: 18px;
+        color: #3a4a6d;
+        font-weight: 600;
+        margin-top: 20px;
+        min-height: 27px;
+    }
+
+    .btn {
+        background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(to right, #ff758c 0%, #ff7eb3 100%);
+        box-shadow: 0 4px 15px rgba(255, 117, 140, 0.3);
+    }
+
+    .btn-secondary:hover {
+        box-shadow: 0 6px 20px rgba(255, 117, 140, 0.4);
+    }
+
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.7);
+        }
+        70% {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 10px rgba(79, 172, 254, 0);
+        }
+        100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(79, 172, 254, 0);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 20px;
+        }
+        
+        .timer {
+            font-size: 60px;
+        }
+        
+        .choice-btn, .action-btn {
+            padding: 10px 20px;
+            margin: 5px;
+        }
+    }
+</style>
+
+<!-- JavaScript for Pomodoro Timer -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let yesBtn = document.getElementById("yes-btn");
+    let noBtn = document.getElementById("no-btn");
+    let pomodoroSection = document.getElementById("pomodoro-section");
+    let message = document.getElementById("message");
+    let timerDisplay = document.getElementById("timer");
+    let startBtn = document.getElementById("start-btn");
+    let stopBtn = document.getElementById("stop-btn");
+    let progressBar = document.getElementById("progress-bar");
+    let sessionType = document.getElementById("session-type");
+    let cyclesCount = document.getElementById("cycles-count");
+    let quoteText = document.getElementById("quote-text");
+    let quoteAuthor = document.getElementById("quote-author");
+
+    // Motivational quotes array
+    const quotes = [
+        {text: "Productivity is never an accident.", author: "Paul J. Meyer"},
+        {text: "Concentrate all your thoughts upon the work at hand.", author: "Alexander Graham Bell"},
+        {text: "The secret of getting ahead is getting started.", author: "Mark Twain"},
+        {text: "Focus on being productive instead of busy.", author: "Tim Ferriss"},
+        {text: "You don't have to see the whole staircase, just take the first step.", author: "Martin Luther King Jr."}
+    ];
+
+    let timeLeft = 10; // 25 minutes in seconds (testing: 10 seconds)
+    let breakTime = 10; // 5 minutes in seconds (testing: 10 seconds)
+    let longBreak = 10; // 30 minutes in seconds (testing: 10 seconds)
+    let cycles = 0;
+    let timerInterval;
+    let isWorkSession = true;
+    let totalDuration = 10; // For progress bar calculation
+
+    // Show timer when "Yes" is clicked
+    yesBtn.addEventListener("click", function () {
+        pomodoroSection.style.display = "block";
+        message.textContent = "";
+        displayRandomQuote();
+    });
+
+    // Show message when "No" is clicked
+    noBtn.addEventListener("click", function () {
+        message.textContent = "Enjoy Your Learning! Come back when you're ready to focus!";
+        pomodoroSection.style.display = "none";
+    });
+
+    // Start Timer
+    startBtn.addEventListener("click", function () {
+        clearInterval(timerInterval);
+        if (isWorkSession) {
+            startWorkSession();
+        } else {
+            startBreakSession();
+        }
+    });
+
+    // Stop Timer
+    stopBtn.addEventListener("click", function () {
+        clearInterval(timerInterval);
+    });
+
+    // Function to start work session
+    function startWorkSession() {
+        isWorkSession = true;
+        sessionType.textContent = "Focus Session";
+        timeLeft = 10; // Reset work timer (change to 25*60 for actual use)
+        totalDuration = timeLeft;
+        timerDisplay.textContent = formatTime(timeLeft);
+        updateProgressBar();
+        displayRandomQuote();
+
+        timerInterval = setInterval(() => {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                playAlarm();
+                message.textContent = "Great job! Time for a break!";
+                isWorkSession = false;
+                setTimeout(startBreakSession, 3000);
+            } else {
+                timeLeft--;
+                timerDisplay.textContent = formatTime(timeLeft);
+                updateProgressBar();
+            }
+        }, 1000);
+    }
+
+    // Function to start break session
+    function startBreakSession() {
+        isWorkSession = false;
+        sessionType.textContent = "Break Time";
+        breakTime = 10; // Reset break timer (change to 5*60 for actual use)
+        totalDuration = breakTime;
+        timerDisplay.textContent = formatTime(breakTime);
+        updateProgressBar();
+        displayRandomQuote();
+
+        timerInterval = setInterval(() => {
+            if (breakTime <= 0) {
+                clearInterval(timerInterval);
+                playAlarm();
+                cycles++;
+                cyclesCount.textContent = cycles;
+                message.textContent = "Break's over! Ready for another focus session?";
+
+                // Show message & wait for user confirmation
+                setTimeout(() => {
+                    alert("Your break is over now. Time to focus again!");
+                    startWorkSession();
+                }, 500);
+            } else {
+                breakTime--;
+                timerDisplay.textContent = formatTime(breakTime);
+                updateProgressBar();
+            }
+        }, 1000);
+    }
+
+    // Function to format time in MM:SS format
+    function formatTime(seconds) {
+        let minutes = Math.floor(seconds / 60);
+        let secs = seconds % 60;
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    // Function to play alarm sound
+    function playAlarm() {
+        let alarm = new Audio("/static/sound/notification_sound.mp3");
+        alarm.play();
+    }
+
+    // Function to update progress bar
+    function updateProgressBar() {
+        let progress;
+        if (isWorkSession) {
+            progress = ((totalDuration - timeLeft) / totalDuration) * 100;
+        } else {
+            progress = ((totalDuration - breakTime) / totalDuration) * 100;
+        }
+        progressBar.style.width = progress + "%";
+    }
+
+    // Function to display random motivational quote
+    function displayRandomQuote() {
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        quoteText.textContent = `"${randomQuote.text}"`;
+        quoteAuthor.textContent = `- ${randomQuote.author}`;
+    }
+});
+</script>
+{% endblock %}

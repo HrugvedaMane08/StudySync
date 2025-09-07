@@ -1,0 +1,1041 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="progress-tracker-container">
+    <div id="celebration-container" class="celebration-container">
+        <div class="celebration-content">
+            <h2>Congratulations!</h2>
+            <p>You've completed <span id="completed-plan-name"></span>!</p>
+            <button id="close-celebration" class="btn-celebration-close">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+        <!-- Balloons -->
+        <div class="balloon balloon-1"></div>
+        <div class="balloon balloon-2"></div>
+        <div class="balloon balloon-3"></div>
+        <div class="balloon balloon-4"></div>
+        <div class="balloon balloon-5"></div>
+        <!-- Confetti -->
+        <div class="confetti confetti-1"></div>
+        <div class="confetti confetti-2"></div>
+        <div class="confetti confetti-3"></div>
+        <div class="confetti confetti-4"></div>
+        <div class="confetti confetti-5"></div>
+        <div id="all-completed-celebration" class="all-completed-celebration">
+            <div class="firework"></div>
+            <div class="firework"></div>
+            <div class="firework"></div>
+            <h2>Amazing Achievement!</h2>
+            <p>You've completed <strong>all</strong> your study plans! 🎉</p>
+            <div class="trophy-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <button id="close-all-celebration" class="btn-celebration-close">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
+    <div class="dashboard-header">
+        <h1><i class="fas fa-chart-line"></i> My Study Progress</h1>
+        <div class="dashboard-summary">
+            <div class="summary-card">
+                <div class="summary-icon" style="background-color: #4cc9f0;">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <div class="summary-content">
+                    <span class="summary-count">{{ total_plans }}</span>
+                    <span class="summary-label">Study Plans</span>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon" style="background-color: #4361ee;">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="summary-content">
+                    <span class="summary-count">{{ total_items }}</span>
+                    <span class="summary-label">Total Items</span>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon" style="background-color: #4caf50;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="summary-content">
+                    <span class="summary-count">{{ completed_items }}</span>
+                    <span class="summary-label">Completed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress-visualization">
+        <div class="overall-progress-card">
+            <h3>Overall Progress</h3>
+            <div class="circular-progress" data-percent="{{ overall_progress }}">
+                <div class="progress-circle">
+                    <svg class="progress-ring" width="180" height="180">
+                        <circle class="progress-ring-circle-bg" stroke-width="10" fill="transparent" r="80" cx="90" cy="90"/>
+                        <circle class="progress-ring-circle" stroke-width="10" fill="transparent" r="80" cx="90" cy="90"/>
+                    </svg>
+                    <div class="progress-text">
+                        <span class="percent">{{ overall_progress }}</span>
+                        <span class="percent-symbol">%</span>
+                    </div>
+                </div>
+                <div class="progress-legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #4caf50;"></span>
+                        <span class="legend-label">Completed</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #4361ee;"></span>
+                        <span class="legend-label">In Progress</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="recent-activity">
+            <h3>Recent Activity</h3>
+            <div class="activity-feed">
+                {% for activity in recent_activity %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        {% if activity.type == 'completed' %}
+                        <i class="fas fa-check-circle" style="color: #4caf50;"></i>
+                        {% else %}
+                        <i class="fas fa-plus-circle" style="color: #4361ee;"></i>
+                        {% endif %}
+                    </div>
+                    <div class="activity-content">
+                        <p>{{ activity.message }}</p>
+                        <span class="activity-time">{{ activity.time }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-activity">
+                    <i class="fas fa-info-circle"></i>
+                    <p>No recent activity found</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="study-plans-section">
+        <div class="section-header">
+            <h2>My Study Plans</h2>
+            <div class="view-options">
+                <button class="view-option active" data-view="grid"><i class="fas fa-th"></i></button>
+                <button class="view-option" data-view="list"><i class="fas fa-list"></i></button>
+            </div>
+        </div>
+
+        <div class="plans-container grid-view">
+            {% for plan in plans_data %}
+            <div class="plan-card" data-progress="{{ plan.progress_percent }}">
+                <div class="card-header">
+                    <h3>{{ plan.name }}</h3>
+                    <span class="plan-date">{{ plan.created_date }}</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ plan.progress_percent }}%;"></div>
+                    </div>
+                    <span class="progress-text">{{ plan.progress_percent }}%</span>
+                </div>
+                <div class="plan-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-tasks"></i>
+                        <span>{{ plan.total_items }} items</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>{{ plan.completed_items }} done</span>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <a href="{% url 'study_plan_detail' plan.id %}" class="btn-view">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                    <button class="btn-more">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-plans">
+                <img src="{% static 'images/empty-state.svg' %}" alt="No plans">
+                <h3>No Study Plans Found</h3>
+                <p>You haven't created any study plans yet.</p>
+                <a href="{% url 'create_study_plan' %}" class="btn-create">
+                    <i class="fas fa-plus"></i> Create New Plan
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #4361ee;
+    --primary-light: #eef2ff;
+    --secondary-color: #3f37c9;
+    --accent-color: #4cc9f0;
+    --success-color: #4caf50;
+    --warning-color: #ff9800;
+    --danger-color: #f44336;
+    --text-color: #2b2d42;
+    --text-light: #6c757d;
+    --light-gray: #f8f9fa;
+    --medium-gray: #e9ecef;
+    --dark-gray: #adb5bd;
+    --white: #ffffff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+.progress-tracker-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 1rem;
+}
+
+.dashboard-header {
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: var(--transition);
+}
+
+.summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.summary-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.summary-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.summary-count {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--text-color);
+}
+
+.summary-label {
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.progress-visualization {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+@media (max-width: 768px) {
+    .progress-visualization {
+        grid-template-columns: 1fr;
+    }
+}
+
+.overall-progress-card,
+.recent-activity {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+}
+
+.overall-progress-card h3,
+.recent-activity h3 {
+    color: var(--text-color);
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+.circular-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.progress-circle {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto;
+}
+
+.progress-ring {
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+.progress-ring-circle-bg {
+    stroke: var(--light-gray);
+}
+
+.progress-ring-circle {
+    stroke: var(--primary-color);
+    stroke-linecap: round;
+    stroke-dasharray: 502;
+    stroke-dashoffset: 502;
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.progress-text .percent {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--text-color);
+}
+
+.progress-text .percent-symbol {
+    font-size: 1.5rem;
+    color: var(--text-light);
+}
+
+.progress-legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+}
+
+.legend-label {
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.activity-feed {
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+.activity-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--medium-gray);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    font-size: 1.25rem;
+    margin-top: 0.25rem;
+}
+
+.activity-content p {
+    margin: 0;
+    color: var(--text-color);
+}
+
+.activity-time {
+    font-size: 0.8rem;
+    color: var(--text-light);
+}
+
+.no-activity {
+    text-align: center;
+    padding: 2rem 0;
+    color: var(--text-light);
+}
+
+.no-activity i {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--dark-gray);
+}
+
+.study-plans-section {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h2 {
+    color: var(--text-color);
+    margin: 0;
+}
+
+.view-options {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.view-option {
+    background: var(--light-gray);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.view-option.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+.view-option:hover {
+    background: var(--medium-gray);
+}
+
+.view-option.active:hover {
+    background: var(--secondary-color);
+}
+
+.plans-container {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.plans-container.grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.plans-container.list-view {
+    grid-template-columns: 1fr;
+}
+
+.plan-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    border-left: 4px solid var(--primary-color);
+}
+
+.plan-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.plan-card[data-progress="100"] {
+    border-left-color: var(--success-color);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.card-header h3 {
+    margin: 0;
+    color: var(--text-color);
+    font-size: 1.1rem;
+}
+
+.plan-date {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    white-space: nowrap;
+}
+
+.progress-container {
+    margin-bottom: 1rem;
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--light-gray);
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--primary-color);
+    border-radius: 4px;
+    transition: width 1s ease;
+}
+
+.plan-card[data-progress="100"] .progress-fill {
+    background: var(--success-color);
+}
+
+.progress-text {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    display: block;
+    text-align: right;
+}
+
+.plan-stats {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.stat-item i {
+    font-size: 1rem;
+}
+
+.card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-view {
+    padding: 0.5rem 1rem;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-view:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-more {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: var(--transition);
+}
+
+.btn-more:hover {
+    background: var(--light-gray);
+    color: var(--text-color);
+}
+
+.no-plans {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 0;
+}
+
+.no-plans img {
+    max-width: 200px;
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+}
+
+.no-plans h3 {
+    color: var(--text-color);
+    margin-bottom: 0.5rem;
+}
+
+.no-plans p {
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+}
+
+.btn-create {
+    padding: 0.75rem 1.5rem;
+    background: var(--primary-color);
+    color: white;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-create:hover {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(67, 97, 238, 0.3);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--light-gray);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--dark-gray);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-light);
+}
+.celebration-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.celebration-container.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.celebration-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    z-index: 1001;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    max-width: 80%;
+    position: relative;
+}
+
+.celebration-content h2 {
+    font-size: 2.5rem;
+    color: #4361ee;
+    margin-bottom: 1rem;
+    background: linear-gradient(to right, #4361ee, #4cc9f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.celebration-content p {
+    font-size: 1.2rem;
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+}
+
+.btn-celebration-close {
+    padding: 0.75rem 1.5rem;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.btn-celebration-close:hover {
+    background: var(--secondary-color);
+}
+
+/* Balloons */
+.balloon {
+    position: absolute;
+    width: 60px;
+    height: 80px;
+    border-radius: 50%;
+    opacity: 0;
+    z-index: 1000;
+    animation: float-up 6s ease-in infinite;
+}
+
+.balloon:after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    width: 2px;
+    height: 50px;
+    background-color: rgba(255, 255, 255, 0.5);
+    transform: translateX(-50%);
+}
+
+.balloon-1 {
+    background-color: #ff5252;
+    left: 10%;
+    animation-delay: 0s;
+}
+.balloon-2 {
+    background-color: #4caf50;
+    left: 30%;
+    animation-delay: 1s;
+}
+.balloon-3 {
+    background-color: #2196f3;
+    left: 50%;
+    animation-delay: 2s;
+}
+.balloon-4 {
+    background-color: #ff9800;
+    left: 70%;
+    animation-delay: 3s;
+}
+.balloon-5 {
+    background-color: #9c27b0;
+    left: 90%;
+    animation-delay: 4s;
+}
+
+/* Confetti */
+.confetti {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    opacity: 0;
+    z-index: 1000;
+    animation: confetti-fall 5s ease-in infinite;
+}
+
+.confetti-1 {
+    background-color: #ff5252;
+    left: 5%;
+    animation-delay: 0s;
+}
+.confetti-2 {
+    background-color: #4caf50;
+    left: 20%;
+    animation-delay: 0.5s;
+}
+.confetti-3 {
+    background-color: #2196f3;
+    left: 40%;
+    animation-delay: 1s;
+}
+.confetti-4 {
+    background-color: #ff9800;
+    left: 60%;
+    animation-delay: 1.5s;
+}
+.confetti-5 {
+    background-color: #9c27b0;
+    left: 80%;
+    animation-delay: 2s;
+}
+
+@keyframes float-up {
+    0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+.all-completed-celebration {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    background: white;
+    border-radius: 12px;
+    z-index: 1002;
+    position: relative;
+    max-width: 80%;
+}
+
+.all-completed-celebration h2 {
+    font-size: 2.5rem;
+    color: #ff9800;
+    margin-bottom: 1rem;
+    background: linear-gradient(to right, #ff9800, #ff5722);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.all-completed-celebration p {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.trophy-icon {
+    font-size: 4rem;
+    color: #ffc107;
+    margin: 1rem 0;
+    text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+    animation: pulse 1.5s infinite alternate;
+}
+
+.firework {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    box-shadow: 0 0 10px 5px;
+    opacity: 0;
+    animation: firework 2s ease-out infinite;
+}
+
+.firework:nth-child(1) {
+    left: 20%;
+    top: 20%;
+    animation-delay: 0.5s;
+    color: #ff5252;
+}
+.firework:nth-child(2) {
+    left: 60%;
+    top: 30%;
+    animation-delay: 1s;
+    color: #4caf50;
+}
+.firework:nth-child(3) {
+    left: 40%;
+    top: 10%;
+    animation-delay: 1.5s;
+    color: #2196f3;
+}
+
+@keyframes firework {
+    0% { 
+        transform: translate(-50%, 60vh);
+        width: 5px;
+        height: 5px;
+        opacity: 1;
+    }
+    50% {
+        width: 3px;
+        height: 3px;
+        opacity: 1;
+    }
+    100% { 
+        transform: translate(-50%, -20vh);
+        width: 150px;
+        height: 150px;
+        opacity: 0;
+    }
+}
+
+@keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.2); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate circular progress
+    const progressCircles = document.querySelectorAll('.progress-ring-circle');
+    progressCircles.forEach(circle => {
+        const percent = parseInt(circle.closest('.circular-progress').dataset.percent);
+        const circumference = 2 * Math.PI * 80;
+        const offset = circumference - (percent / 100 * circumference);
+        
+        circle.style.strokeDasharray = circumference;
+        circle.style.strokeDashoffset = circumference;
+        
+        setTimeout(() => {
+            circle.style.transition = 'stroke-dashoffset 1s ease-in-out';
+            circle.style.strokeDashoffset = offset;
+            
+            // Change color based on percentage
+            if (percent >= 80) {
+                circle.style.stroke = '#4caf50';
+            } else if (percent >= 50) {
+                circle.style.stroke = '#ff9800';
+            }
+        }, 100);
+    });
+    
+    // View toggle functionality
+    const viewOptions = document.querySelectorAll('.view-option');
+    const plansContainer = document.querySelector('.plans-container');
+    
+    viewOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            viewOptions.forEach(opt => opt.classList.remove('active'));
+            this.classList.add('active');
+            
+            if (this.dataset.view === 'grid') {
+                plansContainer.classList.remove('list-view');
+                plansContainer.classList.add('grid-view');
+            } else {
+                plansContainer.classList.remove('grid-view');
+                plansContainer.classList.add('list-view');
+            }
+        });
+    });
+    
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-fill');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0';
+        
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 100);
+    });
+    function checkCompletedPlans() {
+        const allPlans = document.querySelectorAll('.plan-card');
+        const completedPlans = document.querySelectorAll('.plan-card[data-progress="100"]');
+        const celebrationContainer = document.getElementById('celebration-container');
+        const completedPlanName = document.getElementById('completed-plan-name');
+        const allCompletedCelebration = document.getElementById('all-completed-celebration');
+        const normalCelebration = document.querySelector('.celebration-content');
+        
+        // Fix: Add fallback empty array if localStorage item doesn't exist
+        const celebratedPlans = JSON.parse(localStorage.getItem('celebratedPlans') || '[]');
+        
+        // Check if ALL plans are completed (only if there are plans)
+        if (allPlans.length > 0 && completedPlans.length === allPlans.length) {
+            // Show special celebration for all completed
+            celebrationContainer.classList.add('active');
+            allCompletedCelebration.style.display = 'block';
+            normalCelebration.style.display = 'none';
+            
+            // Mark all plans as celebrated
+            const newCelebrations = [];
+            allPlans.forEach(plan => {
+                const planId = plan.dataset.id || plan.querySelector('.card-header h3').textContent;
+                if (!celebratedPlans.includes(planId)) {
+                    newCelebrations.push(planId);
+                }
+            });
+            
+            // Only update storage if there are new celebrations
+            if (newCelebrations.length > 0) {
+                localStorage.setItem('celebratedPlans', JSON.stringify([...celebratedPlans, ...newCelebrations]));
+            }
+        } 
+        // Check for individual completed plans
+        else {
+            const newCelebrations = [];
+            completedPlans.forEach(plan => {
+                const planId = plan.dataset.id || plan.querySelector('.card-header h3').textContent;
+                
+                if (!celebratedPlans.includes(planId)) {
+                    // Show normal celebration (only for the first new completion)
+                    if (newCelebrations.length === 0) {
+                        celebrationContainer.classList.add('active');
+                        allCompletedCelebration.style.display = 'none';
+                        normalCelebration.style.display = 'block';
+                        completedPlanName.textContent = plan.querySelector('.card-header h3').textContent;
+                    }
+                    newCelebrations.push(planId);
+                }
+            });
+            
+            // Update storage if there are new celebrations
+            if (newCelebrations.length > 0) {
+                localStorage.setItem('celebratedPlans', JSON.stringify([...celebratedPlans, ...newCelebrations]));
+            }
+        }
+    }
+    
+    // Close both types of celebrations
+    document.getElementById('close-celebration')?.addEventListener('click', function() {
+        document.getElementById('celebration-container').classList.remove('active');
+    });
+    document.getElementById('close-all-celebration')?.addEventListener('click', function() {
+        document.getElementById('celebration-container').classList.remove('active');
+    });
+    
+    // Initial check
+    checkCompletedPlans();
+    
+    // Optional: Check periodically if you have real-time updates
+    // setInterval(checkCompletedPlans, 5000);
+});
+</script>
+{% endblock %}

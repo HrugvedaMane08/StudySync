@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; padding: 20px; font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;">
+    <div style="background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); overflow: hidden; transition: transform 0.3s ease;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; text-align: center;">
+            <h2 style="margin: 0; font-weight: 600; letter-spacing: 0.5px;">📝 Study Planner Feedback</h2>
+            <p style="margin: 10px 0 0; opacity: 0.9; font-size: 15px;">Help us improve your experience</p>
+        </div>
+        
+        <div style="padding: 30px; background-color: #f8f9fa;">  <!-- Added light gray background -->
+            <form method="post" style="margin-top: 10px;">
+                {% csrf_token %}
+                
+                <!-- Subject Field -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2d3748;">Subject</label>
+                    <input type="text" name="subject" required 
+                           style="width: 100%; padding: 12px 15px; border: 2px solid #e2e8f0; 
+                                  border-radius: 8px; box-sizing: border-box; font-size: 15px;
+                                  transition: all 0.3s ease; background-color: white;
+                                  box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
+                           placeholder="Enter feedback subject">
+                </div>
+                
+                <!-- Star Rating Field -->
+                <div style="margin-bottom: 30px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">  <!-- Added white background for rating -->
+                    <label style="display: block; margin-bottom: 12px; font-weight: 600; color: #2d3748;">Rating</label>
+                    <div class="star-rating">
+                        {% for i in "54321" %}
+                        <input type="radio" id="star{{i}}" name="rating" value="{{i}}">
+                        <label for="star{{i}}" title="{{i}} star{{i|pluralize}}">★</label>
+                        {% endfor %}
+                    </div>
+                    <p style="text-align: center; margin-top: 10px; color: #718096; font-size: 14px;">Click to rate your experience</p>  <!-- Added helper text -->
+                </div>
+                
+                <!-- Message Field -->
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2d3748;">Your Feedback</label>
+                    <textarea name="message" required 
+                              style="width: 100%; padding: 15px; border: 2px solid #e2e8f0; 
+                                     border-radius: 8px; min-height: 150px; box-sizing: border-box;
+                                     font-size: 15px; resize: vertical; transition: all 0.3s ease;
+                                     background-color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
+                              placeholder="Share your detailed feedback here..."></textarea>
+                </div>
+                
+                <button type="submit" 
+                        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                               color: white; border: none; padding: 14px 20px; width: 100%; 
+                               border-radius: 8px; font-size: 16px; font-weight: 500; 
+                               cursor: pointer; transition: all 0.3s ease; letter-spacing: 0.5px;
+                               box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);">
+                    Submit Feedback
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Star Rating Styles */
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: center;
+        font-size: 36px;
+        line-height: 36px;
+        margin: 15px 0;
+    }
+    
+    .star-rating input {
+        display: none;
+    }
+    
+    .star-rating label {
+        color: #cbd5e0;  /* Lighter gray for better contrast */
+        cursor: pointer;
+        padding: 0 8px;
+        transition: all 0.2s ease;
+    }
+    
+    .star-rating :checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label {
+        color: #f6e05e;
+        text-shadow: 0 0 8px rgba(246, 224, 94, 0.4);
+    }
+    
+    /* Form Input Styles */
+    input[type="text"], textarea {
+        transition: all 0.3s ease !important;
+    }
+    
+    input[type="text"]:focus, textarea:focus {
+        outline: none;
+        border-color: #667eea !important;  /* Changed to match button color */
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2) !important;
+        background-color: white !important;
+    }
+    
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4) !important;
+    }
+    
+    /* Form container hover effect */
+    div[style*="box-shadow: 0 10px 30px rgba(0,0,0,0.08)"]:hover {
+        transform: translateY(-5px);
+    }
+    
+    /* Placeholder styling */
+    ::placeholder {
+        color: #a0aec0;
+        opacity: 1;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+        .star-rating {
+            font-size: 30px;
+        }
+        
+        div[style*="padding: 30px"] {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}

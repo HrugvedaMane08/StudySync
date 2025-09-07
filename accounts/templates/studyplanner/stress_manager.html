@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindful Moments - Stress Manager</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --secondary: #ff6584;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --info: #17a2b8;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #8a82ff 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 28px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -30px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        
+        .content-section {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #8a82ff 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #ff8a9d 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        #quiz-section, #message, #result-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: left;
+        }
+        
+        #question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            line-height: 1.4;
+        }
+        
+        .option {
+            display: block;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .option input {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, #8a82ff 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .question-counter {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .result-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        #stress-result {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 15px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        #motivation-message {
+            font-size: 18px;
+            line-height: 1.6;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .emoji {
+            font-size: 40px;
+            margin: 10px 0;
+        }
+        
+        .tips-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .tips-section h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .tips-list {
+            list-style-type: none;
+        }
+        
+        .tips-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        
+        .tips-list li i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .restart-btn {
+            margin-top: 30px;
+        }
+        
+        .breathing-exercise {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .breathing-container {
+            width: 150px;
+            height: 150px;
+            margin: 20px auto;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            animation: breathe 8s infinite ease-in-out;
+        }
+        
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); background: var(--primary); }
+            50% { transform: scale(1.2); background: var(--secondary); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header h2 {
+                font-size: 24px;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            #question-text {
+                font-size: 18px;
+            }
+            
+            .option {
+                padding: 12px;
+            }
+        }
+    
+        .video-section {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .video-description {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        #try-another-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Mindful Moments - Stress Check</h2>
+        </div>
+        
+        <div class="content-section" id="initial-section">
+            <p style="margin-bottom: 25px; font-size: 18px;">Take a moment to check in with yourself. Understanding your stress levels is the first step to managing them.</p>
+            <button id="yes-btn" class="btn btn-primary"><i class="fas fa-heartbeat"></i> Check My Stress Level</button>
+            <button id="no-btn" class="btn btn-secondary"><i class="fas fa-book"></i> Continue Learning</button>
+        </div>
+        
+        <div class="content-section" id="message">
+            <div class="emoji">📚</div>
+            <h3>Enjoy Your Learning Journey!</h3>
+            <p style="margin-top: 15px;">Remember to take breaks and breathe. You can always check your stress level later.</p>
+            <button id="back-btn" class="btn btn-primary restart-btn" style="margin-top: 20px;"><i class="fas fa-redo"></i> Take Assessment Later</button>
+        </div>
+        
+        <div class="content-section" id="quiz-section">
+            <div class="question-counter">
+                Question <span id="current-question">1</span> of <span id="total-questions">0</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="quiz-progress"></div>
+            </div>
+            
+            <div class="question-container">
+                <h3 id="question-text"></h3>
+                <form id="quiz-form">
+                    <label class="option">
+                        <input type="radio" name="answer" value="1"> 
+                        <span id="option1"></span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="2"> 
+                        <span id="option2"></span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="3"> 
+                        <span id="option3"></span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="4"> 
+                        <span id="option4"></span>
+                    </label>
+                </form>
+            </div>
+            
+            <button type="button" id="next-btn" class="btn btn-primary"><i class="fas fa-arrow-right"></i> Next</button>
+            <button type="button" id="submit-btn" class="btn btn-primary" style="display:none;"><i class="fas fa-paper-plane"></i> Submit</button>
+        </div>
+        
+        <div class="content-section" id="result-section">
+            <div class="video-section" id="video-section" style="display: none;">
+                <h3><i class="fas fa-video"></i> Relaxation Video</h3>
+                <div class="video-container">
+                    <!-- Video will be inserted here -->
+                </div>
+                <p class="video-description"></p>
+                <button id="try-another-btn" class="btn btn-secondary" style="margin-top: 15px;">
+                    <i class="fas fa-random"></i> Try Another Video
+                </button>
+            </div>
+            
+            <div class="result-container">
+                <div class="emoji" id="result-emoji"></div>
+                <h2>Your Stress Level:</h2>
+                <div id="stress-result"></div>
+                <p id="motivation-message"></p>
+                
+                <div class="tips-section">
+                    <h3><i class="fas fa-lightbulb"></i> Quick Stress Relief Tips</h3>
+                    <ul class="tips-list" id="stress-tips"></ul>
+                </div>
+                
+                <div class="breathing-exercise" id="breathing-exercise">
+                    <h3><i class="fas fa-wind"></i> Try This Breathing Exercise</h3>
+                    <p>Follow the circle as it expands and contracts:</p>
+                    <div class="breathing-container">
+                        Breathe
+                    </div>
+                    <p>Inhale as it grows, exhale as it shrinks. Repeat for 1 minute.</p>
+                </div>
+                
+                <button id="restart-btn" class="btn btn-primary restart-btn"><i class="fas fa-redo"></i> Take Assessment Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            let questions = [];
+            let currentQuestionIndex = 0;
+            let totalScore = 0;
+            let stressTips = {
+                low: [
+                    "Maintain your healthy routines",
+                    "Practice gratitude daily",
+                    "Stay connected with loved ones",
+                    "Keep up with physical activity",
+                    "Explore new hobbies"
+                ],
+                moderate: [
+                    "Take short breaks every hour",
+                    "Try 5 minutes of deep breathing",
+                    "Go for a 10-minute walk",
+                    "Listen to calming music",
+                    "Practice mindfulness meditation"
+                ],
+                high: [
+                    "Reach out to a friend or counselor",
+                    "Schedule time for relaxation",
+                    "Reduce caffeine intake",
+                    "Prioritize sleep (7-9 hours)",
+                    "Break tasks into smaller steps"
+                ]
+            };
+            const stressVideos = {
+                moderate: [
+                    {
+                        title: "Nature Sound Therapy",
+                        url: "https://www.youtube.com/embed/bjxTIcuzB6k",
+                        description: "In every walk with nature, one receives far more than he seeks."
+                    },
+                    {
+                        title: "Nature Sound Therapy",
+                        url: "https://www.youtube.com/embed/-IEVIJGZto4",
+                        description: "The earth has music for those who listen."
+                    }
+                ],
+                high: [
+                    {
+                        title: "Nature Sound Therapy",
+                        url: "https://www.youtube.com/embed/MFLVmAE4cqg",
+                        description: "There is no Wi-Fi in the forest, but I promise you will find a better connection."
+                    },
+                    {
+                        title: "Nature Sound Therapy",
+                        url: "https://www.youtube.com/embed/bjxTIcuzB6k",
+                        description: "Adopt the pace of nature: her secret is patience."
+                    }
+                ]
+            };
+    
+            // Initial buttons
+            $("#yes-btn").click(function() {
+                $("#initial-section").hide();
+                $("#quiz-section").show();
+                loadQuestions();
+            });
+    
+            $("#no-btn").click(function() {
+                $("#initial-section").hide();
+                $("#message").show();
+            });
+            
+            // Back button from message
+            $("#back-btn").click(function() {
+                $("#message").hide();
+                $("#initial-section").show();
+            });
+    
+            function loadQuestions() {
+                // Simulate loading with a spinner
+                $("#quiz-section").html(`
+                    <div style="padding: 40px; text-align: center;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 40px; color: var(--primary); margin-bottom: 20px;"></i>
+                        <p>Loading assessment...</p>
+                    </div>
+                `);
+                
+                // In a real app, this would be your AJAX call
+                // For demo purposes, we'll use setTimeout to simulate network delay
+                setTimeout(function() {
+                    // This is just for demo - in your real app, you would use the AJAX call
+                    questions = [
+                        {
+                            question_text: "How often have you felt nervous or stressed in the past week?",
+                            option_1: "Not at all",
+                            option_2: "Occasionally",
+                            option_3: "Frequently",
+                            option_4: "Almost constantly",
+                            option_1_score: 0,
+                            option_2_score: 1,
+                            option_3_score: 2,
+                            option_4_score: 3
+                        },
+                        {
+                            question_text: "How has your sleep been recently?",
+                            option_1: "Restful and sufficient",
+                            option_2: "Mostly good with occasional disturbances",
+                            option_3: "Frequently interrupted or insufficient",
+                            option_4: "I'm having serious sleep problems",
+                            option_1_score: 0,
+                            option_2_score: 1,
+                            option_3_score: 2,
+                            option_4_score: 3
+                        },
+                        {
+                            question_text: "How would you describe your ability to concentrate lately?",
+                            option_1: "Excellent - no problems focusing",
+                            option_2: "Good - minor distractions",
+                            option_3: "Fair - often distracted",
+                            option_4: "Poor - can't concentrate at all",
+                            option_1_score: 0,
+                            option_2_score: 1,
+                            option_3_score: 2,
+                            option_4_score: 3
+                        },
+                        {
+                            question_text: "How often do you feel overwhelmed by your responsibilities?",
+                            option_1: "Rarely or never",
+                            option_2: "Sometimes",
+                            option_3: "Often",
+                            option_4: "Almost always",
+                            option_1_score: 0,
+                            option_2_score: 1,
+                            option_3_score: 2,
+                            option_4_score: 3
+                        }
+                    ];
+                    
+                    // Now show the questions
+                    showQuestion();
+                }, 1500);
+            }
+    
+            function showQuestion() {
+                if (currentQuestionIndex < questions.length) {
+                    let q = questions[currentQuestionIndex];
+                    $("#question-text").text(q.question_text);
+                    $("#option1").text(q.option_1);
+                    $("#option2").text(q.option_2);
+                    $("#option3").text(q.option_3);
+                    $("#option4").text(q.option_4);
+                    
+                    // Update progress
+                    $("#current-question").text(currentQuestionIndex + 1);
+                    $("#total-questions").text(questions.length);
+                    let progress = ((currentQuestionIndex) / questions.length) * 100;
+                    $("#quiz-progress").css("width", progress + "%");
+                    
+                    // Clear previous selection
+                    $("input[name='answer']").prop("checked", false);
+                    
+                    // Hide Next button on last question and show Submit button
+                    if (currentQuestionIndex === questions.length - 1) {
+                        $("#next-btn").hide();
+                        $("#submit-btn").show();
+                    } else {
+                        $("#next-btn").show();
+                        $("#submit-btn").hide();
+                    }
+                    
+                    // Show the quiz section with questions
+                    $("#quiz-section").html(`
+                        <div class="question-counter">
+                            Question <span id="current-question">${currentQuestionIndex + 1}</span> of <span id="total-questions">${questions.length}</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="quiz-progress" style="width: ${progress}%"></div>
+                        </div>
+                        
+                        <div class="question-container">
+                            <h3 id="question-text">${q.question_text}</h3>
+                            <form id="quiz-form">
+                                <label class="option">
+                                    <input type="radio" name="answer" value="1"> 
+                                    <span id="option1">${q.option_1}</span>
+                                </label>
+                                <label class="option">
+                                    <input type="radio" name="answer" value="2"> 
+                                    <span id="option2">${q.option_2}</span>
+                                </label>
+                                <label class="option">
+                                    <input type="radio" name="answer" value="3"> 
+                                    <span id="option3">${q.option_3}</span>
+                                </label>
+                                <label class="option">
+                                    <input type="radio" name="answer" value="4"> 
+                                    <span id="option4">${q.option_4}</span>
+                                </label>
+                            </form>
+                        </div>
+                        
+                        <button type="button" id="next-btn" class="btn btn-primary">
+                            <i class="fas fa-arrow-right"></i> 
+                            ${currentQuestionIndex === questions.length - 1 ? 'Submit' : 'Next'}
+                        </button>
+                    `);
+                    
+                    // Reattach event handlers
+                    if (currentQuestionIndex === questions.length - 1) {
+                        $("#next-btn").click(submitQuiz);
+                    } else {
+                        $("#next-btn").click(nextQuestion);
+                    }
+                }
+            }
+            
+            function nextQuestion() {
+                let selectedOption = $("input[name='answer']:checked").val();
+                if (!selectedOption) {
+                    alert("Please select an answer before continuing.");
+                    return;
+                }
+                
+                // Add animation for question transition
+                $("#quiz-section").css("opacity", 0.5);
+                
+                setTimeout(function() {
+                    totalScore += parseInt(questions[currentQuestionIndex][`option_${selectedOption}_score`]);
+                    currentQuestionIndex++;
+                    showQuestion();
+                    $("#quiz-section").css("opacity", 1);
+                }, 300);
+            }
+            
+            function submitQuiz() {
+                let selectedOption = $("input[name='answer']:checked").val();
+                if (!selectedOption) {
+                    alert("Please select an answer before submitting.");
+                    return;
+                }
+                
+                totalScore += parseInt(questions[currentQuestionIndex][`option_${selectedOption}_score`]);
+                
+                let stressLevel, message, emoji;
+                
+                if (totalScore <= 5) {
+                    stressLevel = "Low Stress";
+                    message = "You're managing stress well! Keep up your healthy habits and positive mindset. 😊";
+                    emoji = "😊";
+                    $("#breathing-exercise").show();
+                    $("#video-section").hide();
+                } else if (totalScore <= 10) {
+                    stressLevel = "Moderate Stress";
+                    message = "Try this relaxing yoga or nature video to help you unwind. ✨";
+                    emoji = "😌";
+                    $("#breathing-exercise").show();
+                    showStressVideo('moderate');
+                } else {
+                    stressLevel = "High Stress";
+                    message = "This extended yoga session or nature visual may help you relax. ❤️";
+                    emoji = "😔";
+                    $("#breathing-exercise").show();
+                    showStressVideo('high');
+                }
+                
+                // Display results
+                $("#stress-result").text(stressLevel);
+                $("#motivation-message").text(message);
+                $("#result-emoji").text(emoji);
+                
+                // Add appropriate tips
+                let tipsList = "";
+                let tipsArray = totalScore <= 5 ? stressTips.low : 
+                               totalScore <= 10 ? stressTips.moderate : 
+                               stressTips.high;
+                
+                tipsArray.forEach(tip => {
+                    tipsList += `<li><i class="fas fa-check-circle"></i> ${tip}</li>`;
+                });
+                $("#stress-tips").html(tipsList);
+                
+                // Show result section
+                $("#quiz-section").hide();
+                $("#result-section").show();
+            }
+            
+            // Restart assessment
+            $("#restart-btn").click(function() {
+                currentQuestionIndex = 0;
+                totalScore = 0;
+                $("#result-section").hide();
+                $("#video-section").hide();
+                $("#quiz-section").show();
+                showQuestion();
+            });
+            
+            // Initially attach event handlers
+            $("#next-btn").click(nextQuestion);
+            function showStressVideo(level) {
+                const videos = stressVideos[level];
+                const randomIndex = Math.floor(Math.random() * videos.length);
+                const randomVideo = videos[randomIndex];
+                
+                $(".video-container").html(`
+                    <iframe src="${randomVideo.url}" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen></iframe>
+                `);
+                $(".video-description").text(randomVideo.description);
+                $("#video-section").show();
+                
+                // Store the current video list and level for the "Try another" button
+                $("#video-section").data('currentVideos', videos);
+            }
+            
+            // Add event listener for the Try Another button
+            $("#try-another-btn").click(function() {
+                const videos = $("#video-section").data('currentVideos');
+                if (videos && videos.length > 1) {
+                    let currentSrc = $(".video-container iframe").attr('src');
+                    let newVideo;
+                    
+                    // Ensure we get a different video
+                    do {
+                        newVideo = videos[Math.floor(Math.random() * videos.length)];
+                    } while (newVideo.url === currentSrc && videos.length > 1);
+                    
+                    $(".video-container").html(`
+                        <iframe src="${newVideo.url}" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen></iframe>
+                    `);
+                    $(".video-description").text(newVideo.description);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

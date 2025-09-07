@@ -1,0 +1,816 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if is_edit_mode %}Edit{% else %}Create{% endif %} Study Plan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --light-bg: #f8f9fa;
+            --dark-text: #2b2d42;
+            --border-color: #dee2e6;
+            --success-color: #4bb543;
+            --danger-color: #ff3333;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fa;
+            color: var(--dark-text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        #studyPlanName {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        #studyPlanName:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        /* Calendar View Toggle */
+        .calendar-view-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-view-toggle button {
+            background-color: white;
+            color: var(--dark-text);
+            border: 1px solid var(--border-color);
+            margin: 0 5px;
+        }
+
+        .calendar-view-toggle button.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Calendar Styles */
+        #calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        #calendar.week-view {
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        #calendar.month-view {
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .calendar-day {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 120px;
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            position: relative;
+            background-color: white;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .calendar-day:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .calendar-day > span:first-child {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--secondary-color);
+        }
+
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .day-name {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        /* Drag Items */
+        .drag-item {
+            padding: 8px;
+            margin: 5px 0;
+            cursor: grab;
+            position: relative;
+            width: 100%;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .drag-item:hover {
+            transform: translateX(3px);
+        }
+
+        .subject-label { 
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+        .chapter-label { 
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+        .assignment-label { 
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .item-date {
+            font-size: 0.7em;
+            color: #666;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .completed-item {
+            text-decoration: line-through;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Delete Buttons */
+        .delete-btn {
+            cursor: pointer;
+            color: var(--danger-color);
+            font-weight: bold;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: none;
+            background: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .calendar-day:hover .delete-btn {
+            display: flex;
+        }
+
+        /* Popup Styles */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 25px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .popup h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .popup label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .popup input, .popup select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .popup input:focus, .popup select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .popup-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Subjects Container */
+        #subjects-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #subjects-container .drag-item {
+            width: auto;
+            min-width: 120px;
+            max-width: 200px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            #calendar {
+                gap: 5px;
+                padding: 5px;
+            }
+            
+            .calendar-day {
+                min-height: 100px;
+                font-size: 0.8rem;
+            }
+            
+            .drag-item {
+                padding: 5px;
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Prevent scrolling when popup is open */
+        body.popup-open {
+            overflow: hidden;
+        }
+        .day-date {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 2px;
+        }
+        .calendar-day-header {
+            font-weight: bold;
+            text-align: center;
+            padding: 8px;
+            background-color: #f0f0f0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .week-view-date {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 5px 0;
+            color: var(--secondary-color);
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 3px;
+            border-radius: 4px;
+        }
+        
+        #calendar.week-view {
+            grid-template-rows: auto 1fr;
+        }
+        
+        #calendar.week-view .calendar-day {
+            min-height: 150px;
+        }
+    </style>
+</head>
+<body>
+    <h1>{% if is_edit_mode %}Edit{% else %}Create{% endif %} Study Plan</h1>
+
+    <h3>Study Plan Name:</h3>
+    <input type="text" id="studyPlanName" placeholder="Enter study plan name" value="{% if is_edit_mode %}{{ study_plan.plan_name }}{% endif %}">
+
+    <button onclick="openPopup()">Add Subject</button>
+    <div id="subjects-container"></div>
+    
+    <div class="calendar-view-toggle">
+        <button id="monthViewBtn" class="active" onclick="switchCalendarView('month')">Month View</button>
+        <button id="weekViewBtn" onclick="switchCalendarView('week')">Week View</button>
+    </div>
+    
+    <h2>Calendar</h2>
+    <div id="month-year-display" style="text-align: center; font-size: 1.2rem; margin-bottom: 10px;"></div>
+    <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+        <button onclick="changeMonth(-1)">Previous</button>
+        <button onclick="changeMonth(1)" style="margin-left: 10px;">Next</button>
+    </div>
+    <div id="calendar" class="month-view"></div>
+
+    <!-- Popup Overlay -->
+    <div id="popupOverlay" class="popup-overlay" onclick="closePopup()"></div>
+
+    <!-- Popup Content -->
+    <div id="subjectPopup" class="popup">
+        <button class="popup-close-btn" onclick="closePopup()">&times;</button>
+        <h3>Add Subject</h3>
+        <label>Subject Name:</label>
+        <input type="text" id="subjectName">
+        <button onclick="addSubject()">Add Subject</button>
+        <br><br>
+        <h3>Add Chapter</h3>
+        <label>Choose Subject:</label>
+        <select id="subjectDropdown"></select>
+        <input type="text" id="chapterName" placeholder="Chapter Name">
+        <button onclick="addChapter()">Add Chapter</button>
+        <br><br>
+        <h3>Add Assignment</h3>
+        <input type="text" id="assignmentName" placeholder="Assignment Name">
+        <button onclick="addAssignment()">Add Assignment</button>
+    </div>
+
+    <div class="button-container">
+        <button onclick="window.location.href='{% url 'dashboard' %}'">Back</button>
+        <button onclick="clearPlan()">Clear All</button>
+        <button id="savePlanButton">{% if is_edit_mode %}Update{% else %}Save{% endif %} Plan</button>
+    </div>
+
+    <script>
+        // Global variables for calendar state
+        let currentView = 'month';
+        let currentDate = new Date();
+        
+        document.addEventListener("DOMContentLoaded", function () {
+            console.log("Initializing study plan editor...");
+            
+            // Initialize variables
+            const today = new Date();
+            const isEditMode = {% if is_edit_mode %}true{% else %}false{% endif %};
+            const existingData = {% if is_edit_mode %}{{ existing_data|safe }}{% else %}{}{% endif %};
+
+            // Generate calendar first
+            generateCalendar(currentDate.getMonth(), currentDate.getFullYear());
+
+            // Set up event listeners
+            document.getElementById("savePlanButton").addEventListener("click", saveStudyPlan);
+
+            // If in edit mode, load existing data
+            if (isEditMode) {
+                console.log("Edit mode detected, loading existing data:", existingData);
+                if (existingData) {
+                    try {
+                        const parsedData = typeof existingData === 'string' ? JSON.parse(existingData) : existingData;
+                        loadExistingItems(parsedData);
+                    } catch (e) {
+                        console.error("Error parsing existing data:", e);
+                    }
+                }
+            }
+        });
+
+        function switchCalendarView(view) {
+            currentView = view;
+            document.getElementById('monthViewBtn').classList.toggle('active', view === 'month');
+            document.getElementById('weekViewBtn').classList.toggle('active', view === 'week');
+            document.getElementById('calendar').className = view + '-view';
+            
+            // Regenerate calendar for the current date
+            generateCalendar(currentDate.getMonth(), currentDate.getFullYear());
+        }
+
+        function generateCalendar(month, year) {
+            try {
+                // Update month/year display
+                const monthNames = ["January", "February", "March", "April", "May", "June",
+                                  "July", "August", "September", "October", "November", "December"];
+                document.getElementById("month-year-display").textContent = 
+                    `${monthNames[month]} ${year}`;
+        
+                const calendarContainer = document.getElementById("calendar");
+                if (!calendarContainer) {
+                    console.error("Calendar container not found");
+                    return;
+                }
+        
+                // Clear existing calendar
+                calendarContainer.innerHTML = '';
+        
+                // Add day headers
+                const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                dayNames.forEach(day => {
+                    calendarContainer.innerHTML += `<div class="calendar-day-header">${day.substring(0, 3)}</div>`;
+                });
+        
+                // For week view, show the current week
+                if (currentView === 'week') {
+                    const today = new Date();
+                    const currentDay = today.getDate();
+                    const currentDayOfWeek = today.getDay(); // 0 (Sunday) to 6 (Saturday)
+                    
+                    // Calculate start of week (Sunday)
+                    const weekStart = new Date(today);
+                    weekStart.setDate(currentDay - currentDayOfWeek);
+                    
+                    // Add days for the week (Sunday to Saturday)
+                    for (let i = 0; i < 7; i++) {
+                        const day = new Date(weekStart);
+                        day.setDate(weekStart.getDate() + i);
+                        
+                        const dayNumber = day.getDate();
+                        const dayMonth = day.getMonth() + 1;
+                        const dayYear = day.getFullYear();
+                        const fullDate = `${dayYear}-${dayMonth}-${dayNumber}`;
+                        
+                        calendarContainer.innerHTML += `
+                            <div class="calendar-day" data-date="${fullDate}" ondrop="drop(event, this)" ondragover="allowDrop(event)">
+                                <div class="week-view-date">${dayNumber}</div>
+                                <span class="delete-btn" onclick="removeAllItems(this)">×</span>
+                            </div>`;
+                    }
+                }
+                // Month view
+                else {
+                    // Calculate first day and days in month
+                    const firstDay = new Date(year, month, 1).getDay();
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+        
+                    // Add empty days for alignment
+                    for (let i = 0; i < firstDay; i++) {
+                        calendarContainer.innerHTML += `<div class="calendar-day"></div>`;
+                    }
+        
+                    // Add actual days
+                    for (let i = 1; i <= daysInMonth; i++) {
+                        const dateObj = new Date(year, month, i);
+                        const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dateObj.getDay()];
+                        const fullDate = `${year}-${month + 1}-${i}`;
+                        calendarContainer.innerHTML += `
+                            <div class="calendar-day" data-date="${fullDate}" ondrop="drop(event, this)" ondragover="allowDrop(event)">
+                                <span class="day-number">${i}</span>
+                                <span class="day-name">${dayName}</span>
+                                <span class="delete-btn" onclick="removeAllItems(this)">×</span>
+                            </div>`;
+                    }
+                }
+                // After generating calendar, load any existing items for the current view
+                if ({% if is_edit_mode %}true{% else %}false{% endif %}) {
+                    const existingData = {% if is_edit_mode %}{{ existing_data|safe }}{% else %}{}{% endif %};
+                    if (existingData) {
+                        try {
+                            const parsedData = typeof existingData === 'string' ? JSON.parse(existingData) : existingData;
+                            loadExistingItems(parsedData);
+                        } catch (e) {
+                            console.error("Error parsing existing data:", e);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error generating calendar:", error);
+            }
+        }
+
+        function openPopup() {
+            document.body.classList.add('popup-open');
+            document.getElementById('popupOverlay').style.display = 'block';
+            document.getElementById('subjectPopup').style.display = 'block';
+        }
+
+        function closePopup() {
+            document.body.classList.remove('popup-open');
+            document.getElementById('popupOverlay').style.display = 'none';
+            document.getElementById('subjectPopup').style.display = 'none';
+        }
+
+        // [Rest of your existing JavaScript functions remain exactly the same]
+        function loadExistingItems(data) {
+            console.log("Loading existing items:", data);
+            
+            const loadItems = (items, className) => {
+                if (items && items.length > 0) {
+                    items.forEach(item => {
+                        const element = createItemElement(item.name, className, item.date);
+                        if (item.completed) {
+                            markItemAsCompleted(element);
+                        }
+                        addToCalendar(element, item.date);
+                    });
+                }
+            };
+
+            loadItems(data.subjects, 'subject-label');
+            loadItems(data.chapters, 'chapter-label');
+            loadItems(data.assignments, 'assignment-label');
+        }
+
+        function createItemElement(name, className, date) {
+            const element = document.createElement("div");
+            element.classList.add("drag-item", className);
+            element.setAttribute("draggable", "true");
+            element.ondragstart = dragStart;
+            element.setAttribute("ondblclick", "removeItem(this)");
+            
+            const dateText = date ? `<span class="item-date">${date}</span>` : '';
+            element.innerHTML = name + dateText;
+            element.setAttribute("data-date", date);
+            element.setAttribute("data-original-name", name);
+            
+            return element;
+        }
+
+        function markItemAsCompleted(element) {
+            element.style.textDecoration = "line-through";
+            element.classList.add("completed-item");
+            element.setAttribute("data-completed", "true");
+            element.setAttribute("draggable", "false");
+            element.style.cursor = "not-allowed";
+        }
+
+        function addToCalendar(element, date) {
+            if (!date) return;
+            
+            const dayElement = document.querySelector(`.calendar-day[data-date="${date}"]`);
+            if (dayElement) {
+                dayElement.appendChild(element);
+                const deleteBtn = dayElement.querySelector(".delete-btn");
+                if (deleteBtn) deleteBtn.style.display = "flex";
+            }
+        }
+
+        function dragStart(event) {
+            if (event.target.getAttribute("data-completed") === "true") {
+                event.preventDefault();
+                return;
+            }
+            event.dataTransfer.setData("text", event.target.outerHTML);
+        }
+
+        function drop(event, target) {
+            event.preventDefault();
+            const data = event.dataTransfer.getData("text");
+            if (!data) return;
+
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = data;
+            const droppedItem = tempDiv.firstElementChild;
+
+            const date = target.getAttribute("data-date");
+            const originalName = droppedItem.getAttribute("data-original-name") || 
+                               droppedItem.textContent.replace(/\(.*\)$/, '').trim();
+            droppedItem.innerHTML = originalName + (date ? `<span class="item-date">${date}</span>` : '');
+            droppedItem.setAttribute("data-date", date);
+
+            droppedItem.setAttribute("ondblclick", "removeItem(this)");
+            target.appendChild(droppedItem);
+
+            const deleteBtn = target.querySelector(".delete-btn");
+            if (deleteBtn) deleteBtn.style.display = "flex";
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+
+        function removeItem(item) {
+            const parent = item.parentNode;
+            item.remove();
+
+            if (parent.children.length === 3) { // Only day number, day name and delete button left
+                const deleteBtn = parent.querySelector(".delete-btn");
+                if (deleteBtn) deleteBtn.style.display = "none";
+            }
+        }
+
+        function removeAllItems(btn) {
+            const dayContainer = btn.parentNode;
+            const children = dayContainer.querySelectorAll(".drag-item");
+
+            children.forEach(child => child.remove());
+            btn.style.display = "none";
+        }
+
+        function addSubject() {
+            const subjectName = document.getElementById("subjectName").value.trim();
+            if (!subjectName) return;
+        
+            const subjectsContainer = document.getElementById("subjects-container");
+            const subject = document.createElement("div");
+            subject.classList.add("drag-item", "subject-label");
+            subject.setAttribute("draggable", "true");
+            subject.ondragstart = dragStart;
+            subject.setAttribute("ondblclick", "removeItem(this)");
+            subject.textContent = subjectName;
+            subject.setAttribute("data-original-name", subjectName);
+            subjectsContainer.appendChild(subject);
+        
+            const subjectDropdown = document.getElementById("subjectDropdown");
+            const option = document.createElement("option");
+            option.value = subjectName;
+            option.textContent = subjectName;
+            subjectDropdown.appendChild(option);
+        
+            document.getElementById("subjectName").value = "";
+            closePopup();
+        }
+
+        function addChapter() {
+            const chapterName = document.getElementById("chapterName").value.trim();
+            const subjectDropdown = document.getElementById("subjectDropdown").value;
+            if (!chapterName || !subjectDropdown) return;
+            
+            const subjectsContainer = document.getElementById("subjects-container");
+            const chapter = document.createElement("div");
+            chapter.classList.add("drag-item", "chapter-label");
+            chapter.setAttribute("draggable", "true");
+            chapter.ondragstart = dragStart;
+            chapter.setAttribute("ondblclick", "removeItem(this)");
+            const fullName = `${subjectDropdown} - ${chapterName}`;
+            chapter.textContent = fullName;
+            chapter.setAttribute("data-original-name", fullName);
+            subjectsContainer.appendChild(chapter);
+            
+            document.getElementById("chapterName").value = "";
+        }
+
+        function addAssignment() {
+            const assignmentName = document.getElementById("assignmentName").value.trim();
+            if (!assignmentName) return;
+        
+            const subjectsContainer = document.getElementById("subjects-container");
+            const assignment = document.createElement("div");
+            assignment.classList.add("drag-item", "assignment-label");
+            assignment.setAttribute("draggable", "true");
+            assignment.ondragstart = dragStart;
+            assignment.setAttribute("ondblclick", "removeItem(this)");
+            assignment.textContent = assignmentName;
+            assignment.setAttribute("data-original-name", assignmentName);
+            subjectsContainer.appendChild(assignment);
+            
+            document.getElementById("assignmentName").value = "";
+        }
+
+        function clearPlan() {
+            if (!confirm("Are you sure you want to clear the entire plan?")) return;
+            
+            document.getElementById("subjects-container").innerHTML = "";
+            document.querySelectorAll(".calendar-day .drag-item").forEach(item => {
+                item.remove();
+            });
+            document.querySelectorAll(".calendar-day .delete-btn").forEach(btn => {
+                btn.style.display = "none";
+            });
+            document.getElementById("subjectDropdown").innerHTML = "";
+        }
+
+        function saveStudyPlan() {
+            const planName = document.getElementById("studyPlanName").value.trim();
+            
+            if (!planName) {
+                alert("Please enter a study plan name!");
+                return;
+            }
+        
+            const items = {
+                subjects: [],
+                chapters: [],
+                assignments: []
+            };
+        
+            document.querySelectorAll(".calendar-day").forEach(day => {
+                const date = day.getAttribute("data-date");
+                if (!date) return;
+        
+                day.querySelectorAll(".drag-item").forEach(item => {
+                    const originalName = item.getAttribute("data-original-name") || 
+                                      item.textContent.replace(/\(\d{4}-\d{1,2}-\d{1,2}\)$/, '').trim();
+                    const isCompleted = item.getAttribute("data-completed") === "true";
+                    
+                    if (item.classList.contains("subject-label")) {
+                        items.subjects.push({ name: originalName, date: date, completed: isCompleted });
+                    } else if (item.classList.contains("chapter-label")) {
+                        items.chapters.push({ name: originalName, date: date, completed: isCompleted });
+                    } else if (item.classList.contains("assignment-label")) {
+                        items.assignments.push({ name: originalName, date: date, completed: isCompleted });
+                    }
+                });
+            });
+        
+            const studyPlanData = {
+                plan_name: planName,
+                ...items
+            };
+        
+            {% if is_edit_mode %}
+            studyPlanData.plan_id = {{ study_plan.id }};
+            {% endif %}
+        
+            const csrfToken = document.querySelector("[name=csrf-token]").content;
+        
+            const endpoint = "{% if is_edit_mode %}{% url 'update_study_plan' %}{% else %}{% url 'save_study_plan' %}{% endif %}";
+        
+            fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify(studyPlanData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert(data.message || "Study plan {% if is_edit_mode %}updated{% else %}saved{% endif %} successfully!");
+                    window.location.href = "{% url 'study_plan_list' %}";
+                } else {
+                    throw new Error(data.message || "Failed to save plan");
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                alert(error.message);
+            });
+        }
+        function changeMonth(offset) {
+            currentDate.setMonth(currentDate.getMonth() + offset);
+            generateCalendar(currentDate.getMonth(), currentDate.getFullYear());
+        }
+    </script>
+</body>
+</html>
